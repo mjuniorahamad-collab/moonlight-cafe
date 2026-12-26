@@ -2,6 +2,10 @@ import "./globals.css";
 import RevealObserver from "../components/RevealObserver";
 import { SITE } from "../lib/site";
 
+// Public pages read admin-managed menu, gallery and settings from the database.
+// Render them per request so admin changes appear without a redeploy.
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Ajay Moonlit Resort & Restaurant — Dining • Banquets & Celebrations",

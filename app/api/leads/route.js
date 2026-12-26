@@ -33,7 +33,7 @@ export async function POST(req) {
       name,
       phone,
       String(b.event_type || "").slice(0, 80) || null,
-      String(b.event_date || "").slice(0, 20) || null,
+      String(b.event_date || b.date || "").slice(0, 20) || null,
       String(b.guests || "").slice(0, 10) || null,
       String(b.message || "").slice(0, 500) || null,
       new Date().toISOString(),
