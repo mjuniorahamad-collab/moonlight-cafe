@@ -3,6 +3,7 @@ import RevealObserver from "../components/RevealObserver";
 import { SITE } from "../lib/site";
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Ajay Moonlit Resort & Restaurant — Dining • Banquets & Celebrations",
   description:
     "Restaurant dining, AC banquet halls and a celebration lawn on Kairana–Jhinjhana Link Road, Near Forest Department, Shamli (UP). Book tables, parties and events.",
