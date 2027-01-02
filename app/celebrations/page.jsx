@@ -1,5 +1,7 @@
 import PublicShell from "../../components/PublicShell";
+import PageHero from "../../components/PageHero";
 import LeadForm from "../../components/LeadForm";
+import { ArrowUpRight } from "../../components/Icons";
 import { photoManifest } from "../../lib/media";
 import { OCCASIONS, waLink } from "../../lib/site";
 
@@ -7,105 +9,103 @@ export const metadata = { title: "Celebrations & Banquets — Ajay Moonlit Resor
 
 export default function CelebrationsPage() {
   const m = photoManifest();
-  const media = (p) => "/media/" + m.find((x) => x.file.startsWith(p))?.file;
-  const strip = ["07-", "08-", "09-", "10-"].map(media);
+  const media = (prefix) => {
+    const item = m.find((x) => x.file.startsWith(prefix));
+    return `/media/${item?.file || "03-day-exterior-front-wide.webp"}`;
+  };
+  const strip = ["07-", "08-", "10-", "05-"];
 
   return (
     <PublicShell>
-      <section className="section">
-        <div className="section-head">
-          <span className="overline">Celebrations & Banquets</span>
-          <h2 className="h2">Big days, beautifully done</h2>
-          <p className="sub">
-            AC banquet halls, a glowing open lawn and warm lantern-lit dining — everything your
-            celebration needs under one roof.
-          </p>
-        </div>
+      <PageHero
+        eyebrow="Celebrations & Banquets"
+        title="Big days, beautifully done"
+        description="Dining halls, open-air spaces and warm lantern-lit settings for your next celebration."
+        image={media("07-")}
+        imageAlt="Illuminated outdoor courtyard at Ajay Moonlit"
+      />
 
-        <div className="grid2">
+      <section className="section page-content">
+        <div className="grid2 celebration-cards">
           <div className="card" data-reveal>
             <div className="ph">
-              <img src={media("06-")} alt="Celebration lawn and rooftop pergola" loading="lazy" />
+              <img src={media("11-")} alt="Air-conditioned dining lounge at Ajay Moonlit" loading="eager" />
             </div>
             <div className="card-body">
-              <h3 className="card-title">Open Celebration Lawn</h3>
+              <span className="card-index">01 / Banquet lounge</span>
+              <h3 className="card-title">AC Banquet Lounge</h3>
               <p className="card-text">
-                A manicured green lawn with golden pergola lighting and fairy lights — perfect for
-                mehendi, birthdays and open-air receptions.
+                Air-conditioned dining with tufted seating and warm bamboo ceiling lights — sangeet,
+                ring ceremony and private parties.
               </p>
             </div>
           </div>
           <div className="card" data-reveal="2">
             <div className="ph">
-              <img src={media("11-")} alt="Warm wood banquet lounge" loading="lazy" />
+              <img src={media("09-")} alt="Lantern-lit dining hall" loading="eager" />
             </div>
             <div className="card-body">
-              <h3 className="card-title">AC Banquet Lounge</h3>
+              <span className="card-index">02 / Dining</span>
+              <h3 className="card-title">Lantern-Lit Dining</h3>
               <p className="card-text">
-                Warm wooden interiors, tufted lounge seating and a ceiling of soft lights — sangeet,
-                ring ceremony and private parties, fully air-conditioned.
+                Colourful hanging lanterns and tufted lounge seating — a warm setting for dinner,
+                celebrations and receptions.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="strip" style={{ marginTop: 16 }}>
-          {strip.map((src, i) => (
-            <div className="card" key={src} data-reveal={String(i + 1)}>
+        <div className="strip celebration-strip" style={{ marginTop: 20 }}>
+          {strip.map((prefix, i) => (
+            <div className="card" key={prefix} data-reveal={String(i + 1)}>
               <div className="ph">
-                <img src={src} alt="Ajay Moonlit venue" loading="lazy" />
+                <img src={media(prefix)} alt="Ajay Moonlit celebration venue" loading="lazy" />
               </div>
+              <span className="strip-number" aria-hidden="true">0{i + 1}</span>
             </div>
           ))}
         </div>
 
-        <div className="occ-row" style={{ marginTop: 22 }} data-reveal>
+        <div className="occ-row" style={{ marginTop: 26 }} data-reveal>
           {OCCASIONS.map((o) => (
             <span key={o}>{o}</span>
           ))}
         </div>
       </section>
 
-      <section className="section">
+      <section className="section page-content enquiry-section">
         <div className="grid2">
           <div className="acard" data-reveal>
             <span className="overline">Enquiry</span>
-            <h2 className="h2" style={{ fontSize: 24 }}>
-              Tell us about your day
-            </h2>
+            <h2 className="h2" style={{ fontSize: 28 }}>Tell us about your day</h2>
             <p className="sub" style={{ marginBottom: 16 }}>
-              Share the date, occasion and guest count — our team will call you with a tailored
-              plan.
+              Share the date, occasion and guest count — our team will call you with a tailored plan.
             </p>
             <LeadForm />
           </div>
           <div className="acard" data-reveal="2">
             <span className="overline">Good to know</span>
-            <h2 className="h2" style={{ fontSize: 24 }}>
-              What we offer
-            </h2>
-            <p className="card-text" style={{ lineHeight: 2, margin: 0 }}>
-              ✔ AC & Non-AC banquet halls<br />
-              ✔ Open-air celebration lawn<br />
-              ✔ Stage & lighting setup<br />
-              ✔ Customised decor on request<br />
-              ✔ Veg & non-veg catering packages<br />
-              ✔ Ample parking & easy highway access
-            </p>
+            <h2 className="h2" style={{ fontSize: 28 }}>Plan your celebration</h2>
+            <div className="feature-list">
+              <span>Dining & banquet lounge spaces</span>
+              <span>Open-air celebration lawn</span>
+              <span>Lantern-lit dining settings</span>
+              <span>Event date and guest-count planning</span>
+              <span>Veg & non-veg menu enquiries</span>
+              <span>Custom setup discussion with management</span>
+            </div>
             <div className="btnrow">
               <a
                 className="btn"
-                href={waLink(
-                  "Hi! I want to plan an event at Ajay Moonlit Resort & Restaurant."
-                )}
+                href={waLink("Hi! I want to plan an event at Ajay Moonlit Resort & Restaurant.")}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                WhatsApp for Packages
+                WhatsApp for an Enquiry <ArrowUpRight size={16} />
               </a>
             </div>
-            <p className="hint" style={{ marginTop: 10 }}>
-              Catering scope, decor themes & live music are confirmed directly with the management.
+            <p className="hint" style={{ marginTop: 14 }}>
+              Catering scope, decor themes & event timings are confirmed directly with the management.
             </p>
           </div>
         </div>

@@ -125,12 +125,17 @@ function Login({ onOk }) {
           Owner control panel — private
         </p>
         {err && (
-          <div className="err-box" style={{ marginBottom: 12 }}>
+          <div className="err-box" role="alert" style={{ marginBottom: 12 }}>
             {err}
           </div>
         )}
-        <label className="lbl">Password</label>
+        <label className="lbl" htmlFor="admin-password">
+          Password
+        </label>
         <input
+          id="admin-password"
+          name="password"
+          autoComplete="current-password"
           className="inp"
           type="password"
           required
@@ -138,7 +143,7 @@ function Login({ onOk }) {
           onChange={(e) => setPw(e.target.value)}
           placeholder="Enter admin password"
         />
-        <button className="btn" style={{ marginTop: 14 }} disabled={busy} type="submit">
+        <button className="btn" style={{ marginTop: 14 }} disabled={busy} aria-busy={busy} type="submit">
           {busy ? "Checking…" : "Sign In"}
         </button>
       </form>
@@ -448,6 +453,7 @@ function MenuAdm() {
               <label className="lbl">Category</label>
               <select
                 className="inp"
+                aria-label="Menu category"
                 value={form.category_id}
                 onChange={(e) => setForm({ ...form, category_id: e.target.value })}
               >
@@ -462,6 +468,7 @@ function MenuAdm() {
               <label className="lbl">Name</label>
               <input
                 className="inp"
+                aria-label="Dish name"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -474,6 +481,7 @@ function MenuAdm() {
               <label className="lbl">Price (₹)</label>
               <input
                 className="inp"
+                aria-label="Dish price in rupees"
                 required
                 inputMode="numeric"
                 value={form.price}
@@ -485,6 +493,7 @@ function MenuAdm() {
               <label className="lbl">Description</label>
               <input
                 className="inp"
+                aria-label="Dish description"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="short line (optional)"
@@ -553,6 +562,7 @@ function MenuAdm() {
         <form className="rowflex" style={{ marginTop: 12 }} onSubmit={addCat}>
           <input
             className="inp"
+            aria-label="New category name"
             style={{ maxWidth: 240 }}
             value={newCat}
             onChange={(e) => setNewCat(e.target.value)}
@@ -634,6 +644,8 @@ function GalleryAdm() {
   const [rows, setRows] = useState(null);
   const [tag, setTag] = useState("Exterior");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const load = useCallback(async () => {
     const r = await fetch("/api/gallery", { cache: "no-store" });
     const j = await r.json();
@@ -644,33 +656,59 @@ function GalleryAdm() {
   }, [load]);
 
   async function upload(e) {
-    const files = e.target.files;
-    if (!files || !files.length) return;
+    const input = e.target;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
     setBusy(true);
+    setError("");
+    setNotice("");
     const fd = new FormData();
-    for (const f of files) fd.append("files", f);
+    for (const file of files) fd.append("files", file);
     fd.append("tag", tag);
-    await fetch("/api/gallery", { method: "POST", body: fd });
-    e.target.value = "";
-    await load();
-    setBusy(false);
+    try {
+      const r = await fetch("/api/gallery", { method: "POST", body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || "Upload failed");
+      input.value = "";
+      await load();
+      setNotice(`${j.count || files.length} photo${(j.count || files.length) === 1 ? "" : "s"} uploaded.`);
+    } catch (err) {
+      setError(err.message || "Upload failed — please try again");
+    } finally {
+      setBusy(false);
+    }
   }
   async function patch(id, fields) {
-    await fetch("/api/gallery", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...fields }),
-    });
-    load();
+    setError("");
+    try {
+      const r = await fetch("/api/gallery", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...fields }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || "Could not save this photo");
+      await load();
+    } catch (err) {
+      setError(err.message || "Could not save this photo");
+    }
   }
   async function remove(it) {
     if (!confirm("Delete this photo?")) return;
-    await fetch("/api/gallery", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: it.id }),
-    });
-    load();
+    setError("");
+    try {
+      const r = await fetch("/api/gallery", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: it.id }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || "Could not delete this photo");
+      await load();
+      setNotice("Photo deleted.");
+    } catch (err) {
+      setError(err.message || "Could not delete this photo");
+    }
   }
 
   if (!rows) return <p className="sub">Loading…</p>;
@@ -678,12 +716,23 @@ function GalleryAdm() {
     <div>
       <div className="acard">
         <h3 style={{ marginTop: 0 }}>Upload Photos</h3>
+        {error && (
+          <div className="err-box" role="alert" style={{ marginBottom: 12 }}>
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="ok-box" role="status" style={{ marginBottom: 12 }}>
+            {notice}
+          </div>
+        )}
         <div className="rowflex" style={{ marginBottom: 12 }}>
           <span className="lbl" style={{ margin: 0 }}>
             Tag:
           </span>
           <select
             className="inp"
+            aria-label="Gallery photo tag"
             style={{ maxWidth: 180 }}
             value={tag}
             onChange={(e) => setTag(e.target.value)}
@@ -693,8 +742,19 @@ function GalleryAdm() {
             ))}
           </select>
         </div>
-        <input className="inp" type="file" accept="image/*" multiple onChange={upload} disabled={busy} />
+        <input
+          className="inp"
+          type="file"
+          aria-label="Upload gallery photos"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+          multiple
+          onChange={upload}
+          disabled={busy}
+        />
         {busy && <p className="hint">Uploading…</p>}
+        <p className="hint" style={{ marginTop: 8 }}>
+          JPG, PNG, WebP, GIF or AVIF — maximum 10 MB per photo.
+        </p>
         <p className="hint" style={{ marginTop: 8 }}>
           Production mode (deploy ke baad) uploads Cloudinary par jayengi — preview mein locally
           save hoti hain.
@@ -703,10 +763,11 @@ function GalleryAdm() {
       <div className="img-grid">
         {rows.map((it) => (
           <div className="img-card" key={it.id}>
-            <img src={it.url} alt={it.title || ""} />
+            <img src={it.url} alt={it.title || ""} loading="lazy" decoding="async" />
             <div className="ic-body">
               <input
                 className="inp"
+                aria-label="Gallery photo title"
                 defaultValue={it.title || ""}
                 onBlur={(e) => {
                   if (e.target.value !== (it.title || "")) patch(it.id, { title: e.target.value });
@@ -715,6 +776,7 @@ function GalleryAdm() {
               />
               <select
                 className="inp"
+                aria-label="Gallery photo category"
                 value={it.tag || "Exterior"}
                 onChange={(e) => patch(it.id, { tag: e.target.value })}
               >
@@ -778,6 +840,7 @@ function SettingsAdm() {
       <h3 style={{ marginTop: 0 }}>Timings</h3>
       <input
         className="inp"
+        aria-label="Opening hours"
         value={f.hours_text}
         onChange={(e) => setF({ ...f, hours_text: e.target.value })}
         placeholder="Mon–Sun: 12:00 PM – 12:00 AM"
@@ -785,14 +848,14 @@ function SettingsAdm() {
       <p className="hint">Owner se exact timings confirm karke final set karo.</p>
       <h3 style={{ margin: "20px 0 0" }}>Notice Banner</h3>
       <p className="hint">
-        Home page top par gold banner dikhega — jaise &quot;Aaj Live Music 🎶&quot; ya &quot;Diwali
-        Special Menu&quot;.
+        Home page top par gold banner dikhega — sirf owner-confirmed notice likho.
       </p>
       <input
         className="inp"
+        aria-label="Notice banner text"
         value={f.notice_text}
         onChange={(e) => setF({ ...f, notice_text: e.target.value })}
-        placeholder="Aaj Live Music 🎶"
+        placeholder="Notice text"
         style={{ marginTop: 10 }}
       />
       <div className="rowflex" style={{ marginTop: 12 }}>
@@ -858,6 +921,8 @@ function PassAdm() {
           <label className="lbl">Current Password</label>
           <input
             className="inp"
+            aria-label="Current password"
+            autoComplete="current-password"
             type="password"
             required
             value={f.current}
@@ -868,6 +933,8 @@ function PassAdm() {
           <label className="lbl">New Password (min 8 chars)</label>
           <input
             className="inp"
+            aria-label="New password"
+            autoComplete="new-password"
             type="password"
             required
             minLength={8}
@@ -879,6 +946,8 @@ function PassAdm() {
           <label className="lbl">Confirm New</label>
           <input
             className="inp"
+            aria-label="Confirm new password"
+            autoComplete="new-password"
             type="password"
             required
             value={f.confirm}

@@ -1,4 +1,6 @@
 import PublicShell from "../../components/PublicShell";
+import PageHero from "../../components/PageHero";
+import { ArrowUpRight, ChatIcon, ClockIcon, MapPinIcon, PhoneIcon } from "../../components/Icons";
 import { photoManifest } from "../../lib/media";
 import { q, dbReady } from "../../lib/db";
 import { SITE, waLink } from "../../lib/site";
@@ -10,95 +12,79 @@ export default async function ContactPage() {
   const rows = await q("SELECT * FROM settings WHERE id = 1");
   const s = rows[0] || {};
   const m = photoManifest();
-  const gate = "/media/" + m.find((x) => x.file.startsWith("05-"))?.file;
+  const media = (prefix) => {
+    const item = m.find((x) => x.file.startsWith(prefix));
+    return `/media/${item?.file || "03-day-exterior-front-wide.webp"}`;
+  };
 
   return (
     <PublicShell>
-      <section className="section">
-        <div className="section-head">
-          <span className="overline">Contact & Directions</span>
-          <h2 className="h2">Find us on the Kairana–Jhinjhana Link Road</h2>
-          <p className="sub">
-            Look for the glowing bamboo facade — Near Forest Department, Gagan Vihar, Shamli.
-          </p>
-        </div>
-
+      <PageHero
+        eyebrow="Contact & Directions"
+        title="Find us on the Kairana–Jhinjhana Link Road"
+        description="Look for the glowing bamboo facade — Near Forest Department, Gagan Vihar, Shamli."
+        image={media("03-")}
+        imageAlt="Ajay Moonlit front at night"
+      />
+      <section className="section page-content">
         <div className="contact-grid">
           <div className="cc" data-reveal>
-            <h3>📞 Call Us</h3>
+            <span className="cc-icon"><PhoneIcon /></span>
+            <h3>Call Us</h3>
             <p>Reservations & party enquiries</p>
-            <a className="btn btn-sm" href={`tel:${SITE.phoneRaw}`}>
-              {SITE.phone}
-            </a>
+            <a className="btn btn-sm" href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a>
           </div>
           <div className="cc" data-reveal="2">
-            <h3>💬 WhatsApp</h3>
-            <p>Fastest response for menus & packages</p>
-            <a
-              className="btn btn-sm"
-              href={waLink("Hi! I have a question about Ajay Moonlit Resort & Restaurant.")}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Message Us
+            <span className="cc-icon"><ChatIcon /></span>
+            <h3>WhatsApp</h3>
+            <p>Ask about the menu, dining or event enquiries</p>
+            <a className="btn btn-sm" href={waLink("Hi! I have a question about Ajay Moonlit Resort & Restaurant.")} target="_blank" rel="noopener noreferrer">
+              Message Us <ArrowUpRight size={15} />
             </a>
           </div>
           <div className="cc" data-reveal="3">
-            <h3>📍 Address</h3>
-            <p>
-              {SITE.address}
-              <br />
-              Plus Code: {SITE.plusCode}
-            </p>
+            <span className="cc-icon"><MapPinIcon /></span>
+            <h3>Address</h3>
+            <p>{SITE.address}<br />Plus Code: {SITE.plusCode}</p>
           </div>
           <div className="cc" data-reveal="4">
-            <h3>🕐 Hours</h3>
+            <span className="cc-icon"><ClockIcon /></span>
+            <h3>Hours</h3>
             <p>{s.hours_text || "Mon–Sun: 12:00 PM – 12:00 AM"}</p>
           </div>
         </div>
 
-        <div className="cta-band" style={{ marginTop: 20 }} data-reveal>
+        <div className="cta-band contact-map-band" data-reveal>
           <span className="overline">Google Maps</span>
           <h2 className="h2">Tap once — reach the gate</h2>
           <div className="cta-row">
             <a className="btn" href={SITE.mapsDir} target="_blank" rel="noopener noreferrer">
-              Get Directions ↗
+              Get Directions <ArrowUpRight size={16} />
             </a>
             <a className="btn-ghost" href={SITE.mapsView} target="_blank" rel="noopener noreferrer">
-              View on Google Maps ↗
+              View on Google Maps <ArrowUpRight size={16} />
             </a>
           </div>
-          <p className="hint" style={{ marginTop: 12 }}>
-            Landmark: Forest Department office ke paas · Kairana–Jhinjhana Link Road · Shamli
-            247776
+          <p className="hint" style={{ marginTop: 14 }}>
+            Landmark: Forest Department office ke paas · Kairana–Jhinjhana Link Road · Shamli 247776
           </p>
         </div>
 
-        <div className="grid2" style={{ marginTop: 20 }}>
+        <div className="grid2 contact-bottom">
           <div className="card" data-reveal>
-            <div className="ph">
-              <img src={gate} alt="Main gate at night" loading="lazy" />
-            </div>
+            <div className="ph"><img src={media("05-")} alt="Open-air lounge at Ajay Moonlit" loading="lazy" /></div>
             <div className="card-body">
-              <h3 className="card-title">The main gate at night</h3>
-              <p className="card-text">
-                Spot the fairy-lit bamboo entrance — parking is right inside.
-              </p>
+              <span className="card-index">The open-air lounge</span>
+              <h3 className="card-title">Room to gather</h3>
+              <p className="card-text">Illuminated arches and open-air seating — a warm setting for evening gatherings.</p>
             </div>
           </div>
-          <div className="cc" data-reveal="2" style={{ display: "grid", alignContent: "start" }}>
+          <div className="cc contact-instagram" data-reveal="2">
+            <span className="cc-icon"><ChatIcon /></span>
             <h3>Follow the evenings</h3>
-            <p>
-              Event setups, festival menus and glow-hours photos go up on our Instagram first.
-            </p>
-            <a
-              className="btn btn-sm"
-              href={SITE.ig}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ width: "fit-content" }}
-            >
-              Instagram — @ajaymoonlit ↗
+            <p>Follow for venue updates, event inspiration and photos from Ajay Moonlit.</p>
+            <a className="btn btn-sm" href={SITE.ig} target="_blank" rel="noopener noreferrer">
+              Instagram — @ajaymoonlit <ArrowUpRight size={15} />
             </a>
           </div>
         </div>

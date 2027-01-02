@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { waLink } from "../lib/site";
 
 const EVENTS = [
@@ -16,6 +16,8 @@ const EVENTS = [
 ];
 
 export default function LeadForm() {
+  const uid = useId();
+  const fieldId = (name) => `${uid}-${name}`;
   const [f, setF] = useState({
     name: "",
     phone: "",
@@ -29,7 +31,7 @@ export default function LeadForm() {
   const [sent, setSent] = useState(false);
 
   function set(k) {
-    return (e) => setF({ ...f, [k]: e.target.value });
+    return (e) => setF((current) => ({ ...current, [k]: e.target.value }));
   }
 
   async function submit(e) {
@@ -54,9 +56,8 @@ export default function LeadForm() {
 
   if (sent) {
     return (
-      <div className="ok-box" style={{ marginTop: 14 }}>
-        ✅ Enquiry received! Our celebrations team will call you shortly. For an instant
-        response:
+      <div className="ok-box" role="status" style={{ marginTop: 14 }}>
+        ✅ Enquiry received! Our celebrations team will call you shortly. For an instant response:
         <div className="btnrow">
           <a
             className="btn"
@@ -74,12 +75,21 @@ export default function LeadForm() {
   }
 
   return (
-    <form className="frm" onSubmit={submit}>
-      {err && <div className="err-box">{err}</div>}
+    <form className="frm" onSubmit={submit} aria-label="Celebration enquiry">
+      {err && (
+        <div className="err-box" role="alert">
+          {err}
+        </div>
+      )}
       <div className="frm-grid">
         <div>
-          <label className="lbl">Your Name *</label>
+          <label className="lbl" htmlFor={fieldId("name")}>
+            Your Name *
+          </label>
           <input
+            id={fieldId("name")}
+            name="name"
+            autoComplete="name"
             className="inp"
             required
             minLength={2}
@@ -89,8 +99,13 @@ export default function LeadForm() {
           />
         </div>
         <div>
-          <label className="lbl">Phone *</label>
+          <label className="lbl" htmlFor={fieldId("phone")}>
+            Phone *
+          </label>
           <input
+            id={fieldId("phone")}
+            name="phone"
+            autoComplete="tel"
             className="inp"
             required
             inputMode="tel"
@@ -103,38 +118,64 @@ export default function LeadForm() {
       </div>
       <div className="frm-grid">
         <div>
-          <label className="lbl">Occasion</label>
-          <select className="inp" value={f.event_type} onChange={set("event_type")}>
-            {EVENTS.map((e2) => (
-              <option key={e2}>{e2}</option>
+          <label className="lbl" htmlFor={fieldId("event-type")}>
+            Occasion
+          </label>
+          <select
+            id={fieldId("event-type")}
+            name="event_type"
+            className="inp"
+            value={f.event_type}
+            onChange={set("event_type")}
+          >
+            {EVENTS.map((event) => (
+              <option key={event}>{event}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="lbl">Event Date</label>
-          <input className="inp" type="date" value={f.date} onChange={set("date")} />
+          <label className="lbl" htmlFor={fieldId("date")}>
+            Event Date (optional)
+          </label>
+          <input
+            id={fieldId("date")}
+            name="event_date"
+            aria-label="Event date"
+            className="inp"
+            type="date"
+            value={f.date}
+            onChange={set("date")}
+          />
         </div>
       </div>
       <div>
-        <label className="lbl">Approx. Guests</label>
+        <label className="lbl" htmlFor={fieldId("guests")}>
+          Approx. Guests (optional)
+        </label>
         <input
-          className="inp"
+          id={fieldId("guests")}
+          name="guests"
           inputMode="numeric"
+          className="inp"
           value={f.guests}
           onChange={set("guests")}
           placeholder="e.g. 150"
         />
       </div>
       <div>
-        <label className="lbl">Message (optional)</label>
+        <label className="lbl" htmlFor={fieldId("message")}>
+          Message (optional)
+        </label>
         <textarea
+          id={fieldId("message")}
+          name="message"
           className="inp"
           value={f.message}
           onChange={set("message")}
           placeholder="Lawn/hall, decor, food preferences…"
         />
       </div>
-      <button className="btn" disabled={busy} type="submit">
+      <button className="btn" disabled={busy} aria-busy={busy} type="submit">
         {busy ? "Sending…" : "Send Enquiry"}
       </button>
     </form>

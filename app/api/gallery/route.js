@@ -14,6 +14,8 @@ const EXT_TYPES = {
   ".gif": "image/gif",
   ".avif": "image/avif",
 };
+const ALLOWED_EXTENSIONS = new Set(Object.keys(EXT_TYPES));
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 function cloudEnabled() {
   return !!(
@@ -53,16 +55,36 @@ export async function POST(req) {
   const form = await req.formData().catch(() => null);
   if (!form) return NextResponse.json({ ok: false, error: "bad form" }, { status: 400 });
   const files = form.getAll("files").filter(Boolean);
+  if (!files.length) {
+    return NextResponse.json({ ok: false, error: "Choose at least one photo" }, { status: 400 });
+  }
   const tag = String(form.get("tag") || "Exterior").slice(0, 30);
   const maxRow = await q("SELECT COALESCE(MAX(sort_order), 0) AS m FROM gallery_items");
   let so = Number(maxRow[0].m) + 1;
   let count = 0;
 
+  // Validate the complete batch before writing anything, so one bad file
+  // cannot leave a partially uploaded gallery.
   for (const file of files) {
-    if (!file.arrayBuffer) continue;
+    const ext = (path.extname(file.name || "") || "").toLowerCase();
+    if (
+      !file.arrayBuffer ||
+      file.size === 0 ||
+      !ALLOWED_EXTENSIONS.has(ext) ||
+      (file.type && !file.type.startsWith("image/")) ||
+      file.size > MAX_UPLOAD_BYTES
+    ) {
+      return NextResponse.json(
+        { ok: false, error: "Use JPG, PNG, WebP, GIF or AVIF images up to 10 MB each" },
+        { status: 400 }
+      );
+    }
+  }
+
+  for (const file of files) {
     const buf = Buffer.from(await file.arrayBuffer());
-    if (!buf.length) continue;
-    const ext = (path.extname(file.name || "") || ".jpg").toLowerCase() || ".jpg";
+    if (!buf.length || buf.length > MAX_UPLOAD_BYTES) continue;
+    const ext = path.extname(file.name || "").toLowerCase();
     let url = "";
     if (cloudEnabled()) {
       try {

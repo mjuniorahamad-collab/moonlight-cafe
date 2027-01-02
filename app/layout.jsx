@@ -1,4 +1,15 @@
+import "@fontsource/cormorant-garamond/latin-400.css";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-700.css";
+import "@fontsource/cormorant-garamond/latin-400-italic.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/manrope/latin-400.css";
+import "@fontsource/manrope/latin-500.css";
+import "@fontsource/manrope/latin-600.css";
+import "@fontsource/manrope/latin-700.css";
 import "./globals.css";
+import "./luxury.css";
 import RevealObserver from "../components/RevealObserver";
 import { SITE } from "../lib/site";
 
@@ -6,21 +17,33 @@ import { SITE } from "../lib/site";
 // Render them per request so admin changes appear without a redeploy.
 export const dynamic = "force-dynamic";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ajay-moonlit.vercel.app";
+const siteDescription =
+  "Restaurant dining, banquet halls and a celebration lawn on Kairana–Jhinjhana Link Road, Near Forest Department, Shamli (UP). Book tables, parties and events.";
+
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: "Ajay Moonlit Resort & Restaurant — Dining • Banquets & Celebrations",
-  description:
-    "Restaurant dining, AC banquet halls and a celebration lawn on Kairana–Jhinjhana Link Road, Near Forest Department, Shamli (UP). Book tables, parties and events.",
+  description: siteDescription,
   icons: { icon: "/favicon.svg" },
   openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "Ajay Moonlit Resort & Restaurant",
     title: "Ajay Moonlit Resort & Restaurant",
     description: "Dining • Banquets & Celebrations — Shamli, Uttar Pradesh",
-    images: ["/media/01-night-exterior-main-led-sign.webp"],
+    images: ["/media/10-dining-hall-lanterns-side-angle.webp"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ajay Moonlit Resort & Restaurant",
+    description: "Dining • Banquets & Celebrations — Shamli, Uttar Pradesh",
+    images: ["/media/10-dining-hall-lanterns-side-angle.webp"],
   },
 };
 
 export const viewport = {
-  themeColor: "#12161D",
+  themeColor: "#f7f4ed",
   width: "device-width",
   initialScale: 1,
 };

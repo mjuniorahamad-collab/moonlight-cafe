@@ -170,7 +170,7 @@ textarea.inp{min-height:96px;resize:vertical}
 [data-reveal="2"]{transition-delay:.12s}
 [data-reveal="3"]{transition-delay:.24s}
 [data-reveal="4"]{transition-delay:.36s}
-.rv-in{opacity:1 !important;transform:none !important}
+.rv-in{opacity:1;transform:none}
 
 /* contact cards */
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}

@@ -1,12 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import { waLink } from "../lib/site";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SITE, waLink } from "../lib/site";
+import { CalendarIcon, ChatIcon, PhoneIcon } from "./Icons";
 
 const SLOTS = ["12:30 PM", "1:30 PM", "7:00 PM", "8:00 PM", "9:00 PM", "10:00 PM"];
 const EMPTY = { name: "", phone: "", date: "", slot: "7:00 PM", guests: "2", note: "" };
 
 export default function StickyBar() {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+
   useEffect(() => {
     const fn = () => setOpen(true);
     window.addEventListener("open-book", fn);
@@ -15,23 +18,27 @@ export default function StickyBar() {
 
   return (
     <>
-      <div className="stickybar noprint">
-        <a className="sb sb-call" href={`tel:+919520961612`}>
-          📞 Call
+      <div className="stickybar noprint" aria-label="Quick actions">
+        <a className="sb sb-call" href={`tel:${SITE.phoneRaw}`} aria-label={`Call ${SITE.name}`}>
+          <PhoneIcon />
+          <span>Call</span>
         </a>
         <a
           className="sb sb-wa"
-          href={waLink("Hi! I want to book a table at Ajay Moonlit Resort & Restaurant.")}
+          href={waLink(`Hi! I want to book a table at ${SITE.name}.`)}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Book a table on WhatsApp"
         >
-          WhatsApp
+          <ChatIcon />
+          <span>WhatsApp</span>
         </a>
         <button className="sb sb-book" type="button" onClick={() => setOpen(true)}>
-          Book Table
+          <CalendarIcon />
+          <span>Book Table</span>
         </button>
       </div>
-      {open && <BookModal onClose={() => setOpen(false)} />}
+      {open && <BookModal onClose={close} />}
     </>
   );
 }
@@ -41,9 +48,54 @@ function BookModal({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState(false);
+  const modalRef = useRef(null);
+
+  useEffect(() => {
+    const previous = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    const modal = modalRef.current;
+    document.body.style.overflow = "hidden";
+
+    const focusable = () =>
+      Array.from(
+        modal?.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        ) || []
+      ).filter((el) => !el.disabled);
+
+    const firstField = modal?.querySelector("input, select, textarea");
+    (firstField || focusable()[0])?.focus();
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      previous?.focus?.();
+    };
+  }, [onClose]);
 
   function set(k) {
-    return (e) => setF({ ...f, [k]: e.target.value });
+    return (e) => setF((current) => ({ ...current, [k]: e.target.value }));
   }
 
   async function submit(e) {
@@ -80,16 +132,24 @@ function BookModal({ onClose }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="mcard">
+      <div
+        className="mcard"
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="book-table-title"
+      >
         <div className="mhead">
-          <div className="mtitle">Book a Table</div>
-          <button className="mx" onClick={onClose} aria-label="Close">
+          <div className="mtitle" id="book-table-title">
+            Book a Table
+          </div>
+          <button className="mx" type="button" onClick={onClose} aria-label="Close booking form">
             ✕
           </button>
         </div>
         {sent ? (
           <div>
-            <div className="ok-box">
+            <div className="ok-box" role="status">
               ✅ Thank you! Your table request is received — our team will confirm by calling you
               shortly.
             </div>
@@ -104,18 +164,27 @@ function BookModal({ onClose }) {
               >
                 Confirm on WhatsApp
               </a>
-              <button className="btn-ghost" onClick={onClose}>
+              <button className="btn-ghost" type="button" onClick={onClose}>
                 Close
               </button>
             </div>
           </div>
         ) : (
-          <form className="frm" onSubmit={submit}>
-            {err && <div className="err-box">{err}</div>}
+          <form className="frm" onSubmit={submit} aria-label="Table booking request">
+            {err && (
+              <div className="err-box" role="alert">
+                {err}
+              </div>
+            )}
             <div className="frm-grid">
               <div>
-                <label className="lbl">Name</label>
+                <label className="lbl" htmlFor="book-name">
+                  Name
+                </label>
                 <input
+                  id="book-name"
+                  name="name"
+                  autoComplete="name"
                   className="inp"
                   required
                   minLength={2}
@@ -125,8 +194,13 @@ function BookModal({ onClose }) {
                 />
               </div>
               <div>
-                <label className="lbl">Phone</label>
+                <label className="lbl" htmlFor="book-phone">
+                  Phone
+                </label>
                 <input
+                  id="book-phone"
+                  name="phone"
+                  autoComplete="tel"
                   className="inp"
                   required
                   inputMode="tel"
@@ -139,12 +213,26 @@ function BookModal({ onClose }) {
             </div>
             <div className="frm-grid">
               <div>
-                <label className="lbl">Date</label>
-                <input className="inp" type="date" value={f.date} onChange={set("date")} />
+                <label className="lbl" htmlFor="book-date">
+                  Date (optional)
+                </label>
+                <input
+                  id="book-date"
+                  name="date"
+                  aria-label="Preferred table date"
+                  className="inp"
+                  type="date"
+                  value={f.date}
+                  onChange={set("date")}
+                />
               </div>
               <div>
-                <label className="lbl">Guests</label>
+                <label className="lbl" htmlFor="book-guests">
+                  Guests
+                </label>
                 <input
+                  id="book-guests"
+                  name="guests"
                   className="inp"
                   type="number"
                   min="1"
@@ -155,30 +243,42 @@ function BookModal({ onClose }) {
               </div>
             </div>
             <div>
-              <label className="lbl">Preferred Slot</label>
-              <select className="inp" value={f.slot} onChange={set("slot")}>
+              <label className="lbl" htmlFor="book-slot">
+                Preferred Slot
+              </label>
+              <select
+                id="book-slot"
+                name="slot"
+                className="inp"
+                value={f.slot}
+                onChange={set("slot")}
+              >
                 {SLOTS.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="lbl">Note (optional)</label>
+              <label className="lbl" htmlFor="book-note">
+                Note (optional)
+              </label>
               <input
+                id="book-note"
+                name="note"
                 className="inp"
                 value={f.note}
                 onChange={set("note")}
                 placeholder="Birthday cake, window seat…"
               />
             </div>
-            <button className="btn" disabled={busy} type="submit">
+            <button className="btn" disabled={busy} aria-busy={busy} type="submit">
               {busy ? "Sending…" : "Request Table"}
             </button>
             <p className="hint">
               Prefer WhatsApp?{" "}
               <a
-                style={{ color: "var(--gold2)" }}
-                href={waLink("Hi! I want to book a table at Ajay Moonlit Resort & Restaurant.")}
+                className="inline-link"
+                href={waLink(`Hi! I want to book a table at ${SITE.name}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

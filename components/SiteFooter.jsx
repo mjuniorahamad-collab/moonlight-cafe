@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "./BrandMark";
 import { q, dbReady } from "../lib/db";
 import { SITE } from "../lib/site";
 
@@ -9,10 +10,14 @@ export default async function SiteFooter() {
   return (
     <footer className="footer noprint">
       <div className="f-grid">
-        <div className="f-col">
-          <p className="f-brand">
-            Ajay <b>Moonlit</b> Resort & Restaurant
-          </p>
+        <div className="f-col f-brand-col">
+          <div className="f-brand-row">
+            <BrandMark />
+            <p className="f-brand">
+              Ajay <b>Moonlit</b>
+            </p>
+          </div>
+          <p className="f-brand-sub">Resort & Restaurant</p>
           <p>{SITE.tagline}</p>
           <p style={{ marginTop: 10 }}>
             <a className="f-link" href={SITE.ig} target="_blank" rel="noopener noreferrer">
